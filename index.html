@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PetHome</title>
-<meta name="claude:search" content="PetHome is a web app to run a dog hotel and pet-sitting business, with admin, staff and owner views. Admins manage dog profiles with zone-coloured photo rings and warning teeth, zones, kennels, overnight stays, schedules, a service price list that charges owners automatically, a finance dashboard with staff salaries, bonuses, payslip and cash handover checks, team and per-employee return dashboards, revenue, recurring and seasonal costs, dogs per day, best months and value per dog and service, outstanding balances, payments with optional receipts, stock and staff; staff log pick-ups, drop-offs, training and visits; owners get live updates and chat. Light line-art dog animations on a clean white and deep teal interface.">
+<meta name="claude:search" content="PetHome is a web app to run a dog hotel and pet-sitting business, with admin, staff and owner views. Admins manage dog profiles with zone-coloured photo rings and warning teeth, zones, kennels, overnight stays, schedules, a service price list that charges owners automatically, delivery and pick-up routes on a map with an ordered checklist, editable stops and saved weekly routes, a finance dashboard with staff salaries, bonuses, payslip and cash handover checks, team and per-employee return dashboards, revenue, recurring and seasonal costs, dogs per day, best months and value per dog and service, outstanding balances, payments with optional receipts, stock and staff; staff log pick-ups, drop-offs, training and visits; owners get live updates and chat. Light line-art dog animations on a clean white and deep teal interface.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Gabarito:wght@500;700;800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -219,6 +219,33 @@ label.f{display:grid;gap:4px;font-size:14px;font-weight:600}
 .cols span{white-space:nowrap;line-height:1.6}.cols .cv{font-size:10.5px;color:var(--ink)}
 @media(max-width:600px){.cols .cv{display:none}}
 .cols .pr{flex:1;display:flex;gap:2px;align-items:flex-end;justify-content:center;width:100%}.cols .pr i{width:45%;max-width:16px}
+.map{border:1px solid var(--line);border-radius:14px;background:var(--panel);overflow:hidden}
+.map svg{display:block;width:100%;height:auto;max-height:440px}
+.map .grid line{stroke:var(--line);stroke-width:.6}
+.map .scale line{stroke:var(--mute);stroke-width:2}.map .scale text,.map .nrt{fill:var(--mute);font:600 11px Figtree}.map path.nrt{fill:none;stroke:var(--mute);stroke-width:1.5}
+.map .rt-all{fill:none;stroke:var(--mute);stroke-width:1.5;stroke-dasharray:3 5;opacity:.6}
+.map .rt-on{fill:none;stroke:var(--deep2);stroke-width:2.4;stroke-dasharray:8 7;animation:flow 1.4s linear infinite}
+:root[data-theme=dark] .map .rt-on{stroke:#9cc7d0}
+@keyframes flow{to{stroke-dashoffset:-30}}
+.map .walker circle{fill:var(--acc);stroke:#fff;stroke-width:2}
+.map .base circle{fill:var(--deep);stroke:#fff;stroke-width:2}.map .base path{fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.map .pin path{stroke:#fff;stroke-width:2}.map .pin text{fill:#fff;font:800 13px Gabarito}.map .pin.done{opacity:.6}
+.map .lbl{font:600 12px Figtree;fill:var(--ink);paint-order:stroke;stroke:var(--panel);stroke-width:4px}
+.map .other{fill:var(--mute);opacity:.45}
+.rblock h2{flex-wrap:wrap}
+.stop{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--line);transition:transform .28s ease,opacity .28s ease}
+.stop.out{transform:translateX(40px);opacity:0}
+.stop .num{width:34px;height:34px;border-radius:50%;color:#fff;display:grid;place-items:center;font:800 16px Gabarito}
+.stop .t small{display:block;color:var(--mute);font-size:14px;margin-top:2px}.stop .t a{color:var(--acc-ink)}
+.stop .sa{display:flex;gap:6px;align-items:center}
+.tick{width:56px;height:56px;border-radius:50%;border:2px solid var(--ok);background:var(--bg);color:var(--ok);cursor:pointer;display:grid;place-items:center}
+.num-s{width:24px;height:24px;border-radius:50%;background:var(--deep);color:#fff;display:grid;place-items:center;font:700 12px Gabarito;flex:none}
+.tick svg.i{width:28px;height:28px;stroke-width:2.4}.tick:hover{background:var(--ok);color:#fff}
+.donel{margin-top:10px}.donel summary{cursor:pointer;color:var(--mute);font-size:14px;padding:8px 0}
+.rlist{max-height:320px;overflow:auto;border:1px solid var(--line);border-radius:12px;padding:4px 10px;margin-top:6px}
+.rdog{align-items:center;border-top:1px solid var(--line);padding:6px 0}.rdog:first-child{border-top:0}
+.bad-t{color:var(--bad)}
+@media(max-width:600px){.stop{grid-template-columns:auto minmax(0,1fr) auto}.stop>.av{display:none}.stop .sa .btn{display:none}}
 .mine{display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px;align-items:center}
 @media(max-width:600px){.mine{grid-template-columns:1fr;justify-items:start}}
 </style>
@@ -264,7 +291,7 @@ chip:"<rect x='6' y='6' width='12' height='12' rx='2'/><path d='M9 2v4M15 2v4M9 
 shield:"<path d='M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z'/>",
 tooth:"<path d='M5 6c0-2 2-3 4-2.5 1.2.3 2 .8 3 .8s1.8-.5 3-.8C17 3 19 4 19 6c0 3-1 5-1.5 9-.3 2.5-.8 5-2 5s-1.5-2-2-4.5c-.2-1-.8-1.5-1.5-1.5s-1.3.5-1.5 1.5C10 18 9.7 20 8.5 20s-1.7-2.5-2-5C6 11 5 9 5 6z'/>",
 key:"<circle cx='8' cy='12' r='4'/><path d='M12 12h9M18 12v3M21 12v2'/>",
-chart:"<path d='M4 20V11M10 20V5M16 20v-6M2 20h20'/>",tag:"<path d='M3 12V4h8l10 10-8 8z'/><circle cx='7.5' cy='8.5' r='1.3'/>",rec:"<path d='M6 3h12v18l-3-2-3 2-3-2-3 2z'/><path d='M9 8h6M9 12h6'/>"};
+chart:"<path d='M4 20V11M10 20V5M16 20v-6M2 20h20'/>",pin:"<path d='M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z'/><circle cx='12' cy='9.5' r='2.5'/>",phone:"<path d='M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z'/>",up:"<path d='M6 15l6-6 6 6'/>",down:"<path d='M6 9l6 6 6-6'/>",route:"<circle cx='6' cy='19' r='2'/><circle cx='18' cy='5' r='2'/><path d='M8 19h8a3.5 3.5 0 0 0 0-7H8a3.5 3.5 0 0 1 0-7h8'/>",tag:"<path d='M3 12V4h8l10 10-8 8z'/><circle cx='7.5' cy='8.5' r='1.3'/>",rec:"<path d='M6 3h12v18l-3-2-3 2-3-2-3 2z'/><path d='M9 8h6M9 12h6'/>"};
 const ic=(n,s='')=>`<svg class="i" viewBox="0 0 24 24" ${s}>${IC[n]||''}</svg>`;
 
 /* cão a traço */
@@ -327,10 +354,41 @@ function syncCharge(st,kind,o){
   if(!c){c={id:uid(),pago:0,ref:{kind,id:o.id}};st.charges.push(c)}
   Object.assign(c,{ownerId:d.ownerId,dogId:d.id,serviceId:sv.id,desc:sv.nome+(kind==='stay'?` (${qtd} noite${qtd>1?'s':''})`:''),qtd,preco:pr,total:Math.round(qtd*pr*100)/100,data:kind==='stay'?o.inicio:o.data});
 }
+const ADDR=[['Av. dos Combatentes da Grande Guerra 45, Viana do Castelo',41.6928,-8.8327],['Rua Manuel Espregueira 77, Viana do Castelo',41.6936,-8.8308],['Rua de Aveiro 8, Darque',41.6797,-8.8132],['Rua da Bandeira 120, Viana do Castelo',41.6950,-8.8281],['Largo do Instituto Histórico 3, Viana do Castelo',41.6942,-8.8340],['Rua da Igreja 14, Areosa',41.7121,-8.8519],['Av. dos Combatentes da Grande Guerra 45, Viana do Castelo',41.6928,-8.8327],['Rua Manuel Espregueira 77, Viana do Castelo',41.6936,-8.8308],
+ ['Rua do Cruzeiro 22, Meadela',41.7015,-8.8090],['Rua da Escola 5, Santa Marta de Portuzelo',41.7128,-8.7925],['Lugar do Outeiro 31, Perre',41.7238,-8.8061],['Rua Central 9, Cardielos',41.7177,-8.7622],['Rua da Praia 40, Anha',41.6624,-8.8124],['Rua de São Martinho 17, Chafé',41.6458,-8.8158],['Rua do Moinho 6, Mazarefes',41.6797,-8.7836],['Rua da Capela 12, Castelo do Neiva',41.6202,-8.8016],['Rua do Farol 3, Carreço',41.7366,-8.8681],['Rua da Pedreira 25, Afife',41.7739,-8.8597],['Travessa do Rio 2, Serreleis',41.7186,-8.7768],['Rua da Fonte 11, Vila de Punhe',41.6544,-8.7647]];
+const geoD=(a,b)=>{const k=Math.cos(a.lat*Math.PI/180);return Math.hypot((a.lat-b.lat)*111,(a.lng-b.lng)*111*k)};
+function orderStops(base,pts){const left=pts.slice(),out=[];let cur=base;while(left.length){let bi=0,bd=1e9;left.forEach((p,i)=>{const d=p.lat==null?999:geoD(cur,p);if(d<bd){bd=d;bi=i}});cur=left[bi].lat==null?cur:left[bi];out.push(left.splice(bi,1)[0])}return out}
+const addMin=(hhmm,n)=>{let [h,m]=hhmm.split(':').map(Number);m+=n;h+=Math.floor(m/60);m=((m%60)+60)%60;return pad(Math.min(h,23))+':'+pad(m)};
+function makeRoute(st,{data,staffId,tipo,hora,dogIds,nome='',ordered=false,stops=null,tplId=''}){
+  const svR=st.services.find(x=>x.tipo===tipo),base=st.settings.base;
+  let list=stops||dogIds.map(id=>({dogId:id}));
+  if(!ordered&&!stops)list=orderStops(base,list.map(x=>{const d=st.dogs.find(y=>y.id===x.dogId);return {...x,lat:d?.lat,lng:d?.lng}})).map(x=>({dogId:x.dogId}));
+  const r={id:uid(),data,staffId,tipo,hora,nome,tplId,stops:[]};
+  list.forEach((x,i)=>{const d=st.dogs.find(y=>y.id===x.dogId);if(!d)return;
+    const o={id:uid(),tipo,dogId:d.id,staffId,data,hora:x.hora||addMin(hora,i*15),horaFixa:!!x.hora,morada:x.morada||d.morada||'',lat:x.lat??null,lng:x.lng??null,estado:'pendente',feitoEm:null,serviceId:svR?.id,routeId:r.id};
+    st.tasks.push(o);syncCharge(st,'task',o);r.stops.push(o.id)});
+  st.routes.push(r);return r;
+}
+const DIAS=['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'];
+const wday=d=>(pd(d).getDay()+6)%7+1;
+function routeFromTpl(st,tpl,data){
+  return makeRoute(st,{data,staffId:tpl.staffId,tipo:tpl.tipo,hora:tpl.hora,nome:tpl.nome,tplId:tpl.id,stops:tpl.stops.filter(x=>st.dogs.some(d=>d.id===x.dogId))});
+}
 function migrate(st){
   if(!st.services)st.services=[['Hotel — noite','noite',25,'noite',20],['Recolha em casa','recolha',8,'serviço',30],['Entrega em casa','entrega',8,'serviço',30],['Treino individual','treino',20,'sessão',60],['Visita de petsitting','petsitting',15,'visita',45],['Banho e escovagem','outro',18,'serviço',60]].map(([nome,tipo,preco,unidade,min])=>({id:uid(),nome,tipo,preco,unidade,min}));
   st.services.forEach(x=>{if(x.min===undefined)x.min=x.tipo==='noite'?20:30});
   if(!st.expenses)st.expenses=seedExpenses();
+  st.settings.base=st.settings.base||{lat:41.6855,lng:-8.8160,morada:'Hotel — Darque, Viana do Castelo'};
+  st.dogs.forEach((d,i)=>{if(d.lat==null){const a=ADDR[i%ADDR.length];d.morada=d.morada||a[0];d.lat=a[1]+(i>=ADDR.length?.004:0);d.lng=a[2]}});
+  if(!st.routes){st.routes=[];const ids=st.dogs.slice(8,12).map(d=>d.id);if(ids.length)makeRoute(st,{data:today(),staffId:st.staff[1]?.id||st.staff[0]?.id,tipo:'recolha',hora:'08:30',dogIds:ids})}
+  if(!st.routeTemplates){st.routeTemplates=[];const sids=st.staff.map(x=>x.id),dg=st.dogs.map(d=>d.id);
+    if(dg.length>=18){
+      st.routeTemplates.push({id:uid(),nome:'Recolhas manhã — Meadela e Perre',tipo:'recolha',staffId:sids[1]||sids[0],hora:'08:30',dias:[1,3,5],stops:dg.slice(8,12).map((id,i)=>({dogId:id,hora:addMin('08:30',i*15)}))});
+      st.routeTemplates.push({id:uid(),nome:'Recolhas tarde — Anha e Chafé',tipo:'recolha',staffId:sids[1]||sids[0],hora:'14:00',dias:[1,2,3,4,5],stops:dg.slice(12,15).map((id,i)=>({dogId:id,hora:addMin('14:00',i*20)}))});
+      st.routeTemplates.push({id:uid(),nome:'Entregas fim de tarde',tipo:'entrega',staffId:sids[0],hora:'18:00',dias:[1,2,3,4,5],stops:dg.slice(15,18).map((id,i)=>({dogId:id,hora:addMin('18:00',i*15)}))});
+      const t=today(),tpl=st.routeTemplates[1];if(st.routes&&!st.routes.some(r=>r.data===t&&r.hora==='14:00')&&tpl.dias.includes(wday(t)))routeFromTpl(st,tpl,t);
+      const r0=st.routes&&st.routes.find(r=>r.data===t&&r.hora==='08:30');if(r0&&!r0.tplId){r0.tplId=st.routeTemplates[0].id;r0.nome=st.routeTemplates[0].nome}
+    }}
   st.salaries=st.salaries||[];st.handovers=st.handovers||[];st.staff.forEach(x=>{if(x.salarioBase===undefined)x.salarioBase=0});
   st.charges=st.charges||[];
   st.settings=Object.assign({nif:'',morada:'',reciboSeq:1},st.settings);delete st.settings.precoNoite;
@@ -381,6 +439,9 @@ function seedAll(){
   const st=migrate(seed());
   st.payments.forEach(p=>{const c=st.charges.find(c=>c.dogId===p.dogId&&c.ref&&c.ref.kind==='stay');if(c){const x=Math.min(p.valor,falta(c));c.pago=x;p.alloc=[{chargeId:c.id,valor:x}]}p.recibo=true});
   history(st);
+  st.dogs.forEach((d,i)=>{if(d.lat==null){const a=ADDR[i%ADDR.length];d.morada=a[0];d.lat=a[1];d.lng=a[2]}});
+  if(!st.routes.length)makeRoute(st,{data:today(),staffId:'s2',tipo:'recolha',hora:'08:30',dogIds:st.dogs.slice(8,12).map(d=>d.id)});
+  delete st.routeTemplates;migrate(st);
   return st;
 }
 function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.v===1)return migrate(s)}catch(e){}return seedAll()}
@@ -402,6 +463,13 @@ const nightKen=(dogId,d=today())=>{const s=S.stays.find(x=>x.dogId===dogId&&x.in
 const meName=()=>me.role==='admin'?'Luís (admin)':me.role==='staff'?stf(me.id).nome:own(me.id).nome;
 
 /* registo + aviso ao dono */
+function notifyAdmin(text){S.notifs.unshift({id:uid(),to:'admin',text,ts:Date.now(),read:false})}
+function completeTask(t){
+  t.estado='feito';t.feitoEm=Date.now();
+  const txt={recolha:'Foi recolhido em casa',entrega:'Foi entregue em casa',treino:'Sessão de treino feita',petsitting:'Visita de petsitting feita'}[t.tipo];
+  addLog(t.dogId,tipoLbl[t.tipo],txt+' por '+meName().split(' ')[0]+' às '+hm(t.feitoEm));
+  if(t.tipo==='recolha'||t.tipo==='entrega')notifyAdmin(`${dog(t.dogId).nome} ${t.tipo==='recolha'?'levantado':'entregue'} por ${meName().split(' ')[0]} às ${hm(t.feitoEm)} — ${t.morada||dog(t.dogId).morada||''}`);
+}
 function addLog(dogId,tipo,texto,foto=''){
   const d=dog(dogId),l={id:uid(),dogId,tipo,texto,by:meName(),ts:Date.now(),foto};
   S.logs.unshift(l);
@@ -430,11 +498,12 @@ const DOCK={admin:['painel','caes','agenda','chat','mais'],staff:['hoje','regist
 const lbl=x=>typeof x==='function'?x():x;
 function badge(v){
   if(v==='chat'){const n=unreadChat();return n?`<span class="n">${n}</span>`:''}
+  if(v==='painel'&&me.role==='admin'){const n=S.notifs.filter(x=>x.to==='admin'&&!x.read).length;return n?`<span class="n">${n}</span>`:''}
   if(v==='novidades'&&me.role==='owner'){const n=S.notifs.filter(x=>x.ownerId===me.id&&!x.read).length;return n?`<span class="n">${n}</span>`:''}
   return '';
 }
 function unreadChat(){
-  const seen=S.seen[me.role+':'+(me.id||'')]||0;
+  const seen=S.seen[me.role+':'+(me.id||'')]||0;/* ts da última mensagem vista */
   return S.msgs.filter(m=>m.ts>seen&&(me.role==='owner'?(m.ownerId===me.id&&m.from==='team'):m.from==='owner')).length;
 }
 function shell(){
@@ -489,6 +558,8 @@ V.painel=()=>{
   <div class="hello"><div><h2 style="font-size:26px">${new Date().toLocaleDateString('pt-PT',{weekday:'long',day:'numeric',month:'long'})}</h2><p>${pres.length} ${sp().toLowerCase()} cá hoje · ${nights.length} a dormir esta noite · ${tt.filter(x=>x.estado!=='feito').length} tarefas por fazer</p></div>${dogSit()}</div>
   <div class="stats"><div><b>${nights.length}/${cap}</b><span>Lugares ocupados esta noite</span></div><div><b>${tt.filter(x=>x.estado==='feito').length}/${tt.length}</b><span>Tarefas de hoje feitas</span></div><div class="${low.length?'hot':''}"><b>${low.length}</b><span>Artigos de stock no mínimo</span></div><div><b>${eur(pay)}</b><span>Recebido hoje</span></div><div class="${pend().length?'hot':''}"><b>${eur(pend().reduce((a,c)=>a+falta(c),0))}</b><span>Em falta dos donos</span></div></div>
   <div class="grid g2">
+   ${(()=>{const an=S.notifs.filter(x=>x.to==='admin').slice(0,6),unread=an.filter(x=>!x.read).length;if(unread){setTimeout(()=>{let ch=false;S.notifs.forEach(x=>{if(x.to==='admin'&&!x.read){x.read=true;ch=true}});if(ch){save();shell()}},1500)}
+     return an.length?`<div class="card"><h2>${ic('bell')} Avisos ${unread?`<span class="chip bad">${unread} novo${unread>1?'s':''}</span>`:''}</h2>${an.map(x=>`<div class="row">${ic('car')}<div class="t">${esc(x.text)}<small>${when(x.ts)}</small></div>${x.read?'':'<span class="dot" style="background:var(--acc)"></span>'}</div>`).join('')}</div>`:''})()}
    <div class="card"><h2>Zonas agora</h2>${S.zones.map(z=>{const n=pres.filter(s=>dog(s.dogId).zoneId===z.id).length,p=Math.min(100,n/(+z.capacidade||1)*100);
      return `<div class="row"><span class="dot" style="background:${z.cor};width:14px;height:14px"></span><div class="t"><b>${esc(z.nome)}</b><div class="bar" style="margin-top:6px"><i style="width:${p}%;background:${n>z.capacidade?'var(--bad)':z.cor}"></i></div></div><span class="sm">${n}/${z.capacidade}</span></div>`}).join('')}</div>
    <div class="card"><h2>Tarefas de hoje <button class="btn s" data-a="go" data-v="agenda">Agenda</button></h2>${tt.length?tt.map(x=>taskRow(x,true)).join(''):empty('Sem tarefas hoje.')}</div>
@@ -516,7 +587,7 @@ function dogView(d){
   return `<div class="mh">${avatar(d,84)}<div style="flex:1"><h2>${esc(d.nome)}</h2><span class="mute">${esc(d.raca)}${d.nasc?' · nasceu '+esc(d.nasc):''}</span></div><button class="btn ic" data-a="close" aria-label="Fechar">${ic('x')}</button></div>
   <div class="grid g2" style="gap:12px">
    <div class="panel sm"><b>Identificação</b><div class="row">${ic('chip')}<div class="t">Chip<small>${esc(d.chip||'—')}</small></div></div><div class="row">${ic('shield')}<div class="t">Seguro<small>${d.seguro?'Sim — '+esc(d.seguradora||''):'Não'}</small></div></div><div class="row">${ic('map')}<div class="t">Zona<small><span class="dot" style="background:${zone(d.zoneId).cor}"></span> ${esc(zone(d.zoneId).nome)}</small></div></div></div>
-   <div class="panel sm"><b>Contactos</b><div class="row">${ic('users')}<div class="t">Dono responsável<small>${esc(o.nome)} · ${esc(o.tel)}</small></div></div><div class="row">${ic('users')}<div class="t">Segundo contacto<small>${esc(d.contacto2?.nome||'—')} ${d.contacto2?.tel?'· '+esc(d.contacto2.tel):''}</small></div></div><div class="row">${ic('box')}<div class="t">Alimentação<small>${esc(d.alimentacao||'—')}</small></div></div></div>
+   <div class="panel sm"><b>Contactos</b><div class="row">${ic('users')}<div class="t">Dono responsável<small>${esc(o.nome)} · ${esc(o.tel)}</small></div></div><div class="row">${ic('pin')}<div class="t">Morada<small>${esc(d.morada||'—')}</small></div>${d.lat!=null?`<a class="btn s" href="https://www.google.com/maps/search/?api=1&query=${d.lat},${d.lng}" target="_blank" rel="noopener">Mapa</a>`:''}</div><div class="row">${ic('users')}<div class="t">Segundo contacto<small>${esc(d.contacto2?.nome||'—')} ${d.contacto2?.tel?'· '+esc(d.contacto2.tel):''}</small></div></div><div class="row">${ic('box')}<div class="t">Alimentação<small>${esc(d.alimentacao||'—')}</small></div></div></div>
    <div class="panel sm"><b>Autorizações</b>${[['grupo','Pode estar em grupo'],['fotos','Fotos nas redes sociais'],['medicacao','Dar medicação']].map(([k,l])=>`<div class="row">${d.aut?.[k]?ic('check','style="color:var(--ok)"'):ic('x','style="color:var(--bad)"')}<div class="t">${l}</div></div>`).join('')}<div class="row">${ic('key')}<div class="t">Pode recolher<small>${esc(d.aut?.recolha||'Só o dono e o segundo contacto')}</small></div></div></div>
    <div class="panel sm"><b>Chamadas de atenção (${d.avisos.length})</b>${d.avisos.map(a=>`<div class="row">${ic('tooth','style="color:var(--bad)"')}<div class="t">${esc(a.nota)}<small>${dLbl(a.data)} · ${esc(a.by)}</small></div>${admin?`<button class="btn ic s" data-a="avDel" data-id="${d.id}" data-av="${a.id}" aria-label="Apagar">${ic('x')}</button>`:''}</div>`).join('')||'<p class="mute">Nenhuma.</p>'}
      <form data-f="avAdd" data-id="${d.id}" style="display:flex;gap:8px;margin-top:8px"><input name="nota" placeholder="O que aconteceu?" required aria-label="Nova chamada de atenção"><button class="btn s">${ic('tooth')} Dente</button></form></div>
@@ -538,6 +609,8 @@ function dogForm(d){
    <label class="f">Seguro<select name="seguro"><option value="1" ${d.seguro?'selected':''}>Sim</option><option value="" ${!d.seguro?'selected':''}>Não</option></select></label><label class="f">Seguradora / apólice<input name="seguradora" value="${esc(d.seguradora)}"></label></div>
    <div class="fg"><label class="f">Dono responsável<select name="ownerId"><option value="__novo">+ Novo dono</option>${S.owners.map(o=>`<option value="${o.id}" ${o.id===d.ownerId?'selected':''}>${esc(o.nome)}</option>`).join('')}</select></label>
    <label class="f">Novo dono: nome<input name="onome" placeholder="Só se for novo"></label><label class="f">Novo dono: telefone<input name="otel" type="tel"></label></div>
+   <label class="f">Morada (recolhas e entregas)<input name="morada" value="${esc(d.morada||'')}" placeholder="Rua, n.º, localidade"></label>
+   <div><b class="sm">Localização no mapa</b> <span class="sm mute">— toca no mapa para marcar a casa</span>${pickMap(d)}<input type="hidden" name="lat" value="${d.lat??''}"><input type="hidden" name="lng" value="${d.lng??''}"></div>
    <div class="fg"><label class="f">Segundo contacto: nome<input name="c2n" value="${esc(d.contacto2?.nome)}"></label><label class="f">Segundo número<input name="c2t" type="tel" value="${esc(d.contacto2?.tel)}"></label></div>
    <label class="f">Alimentação<input name="alimentacao" value="${esc(d.alimentacao)}" placeholder="Ex.: 300 g ração adulto, 2x/dia"></label>
    <div><b class="sm">Autorizações</b><label class="check"><input type="checkbox" name="grupo" ${d.aut?.grupo?'checked':''}> Pode estar em grupo</label><label class="check"><input type="checkbox" name="fotos" ${d.aut?.fotos?'checked':''}> Fotos nas redes sociais</label><label class="check"><input type="checkbox" name="medicacao" ${d.aut?.medicacao?'checked':''}> Dar medicação</label>
@@ -589,16 +662,141 @@ function stayForm(s){
 
 /* ---------- agenda ---------- */
 V.agenda=()=>{
-  const d=sub.day||today(),f=sub.staff||'';
+  const d=sub.day||today(),f=sub.staff||'',at=sub.atab||'rotas';
+  const head=top('Agenda e rotas',at==='rotas'?`<button class="btn p" data-a="routeNew">${ic('route')} Nova rota</button>`:`<button class="btn p" data-a="taskEdit">${ic('plus')} Tarefa</button>`)+`
+  <div class="filters"><div class="seg"><button class="${at==='rotas'?'on':''}" data-a="atab" data-t="rotas">${ic('route','style="width:16px;height:16px;vertical-align:-3px"')} Rotas</button><button class="${at==='tarefas'?'on':''}" data-a="atab" data-t="tarefas">Tarefas</button></div>
+  <button class="btn ic" data-a="dayNav" data-n="-1" aria-label="Dia anterior">${ic('l')}</button><input type="date" id="dayPick" value="${d}" style="flex:0 1 180px" aria-label="Dia"><button class="btn ic" data-a="dayNav" data-n="1" aria-label="Dia seguinte">${ic('r')}</button></div>`;
+  if(at==='rotas')return head+routesView(d);
   const list=S.tasks.filter(t=>t.data===d&&(!f||t.staffId===f)).sort((a,b)=>a.hora.localeCompare(b.hora));
-  return top('Agenda e rotas',`<button class="btn p" data-a="taskEdit">${ic('plus')} Tarefa</button>`)+`
-  <div class="filters"><button class="btn ic" data-a="dayNav" data-n="-1" aria-label="Dia anterior">${ic('l')}</button><input type="date" id="dayPick" value="${d}" style="flex:0 1 180px" aria-label="Dia"><button class="btn ic" data-a="dayNav" data-n="1" aria-label="Dia seguinte">${ic('r')}</button>
-  <div class="seg"><button class="${!f?'on':''}" data-a="sf" data-s="">Todos</button>${S.staff.map(s=>`<button class="${f===s.id?'on':''}" data-a="sf" data-s="${s.id}"><span class="dot" style="background:${s.cor}"></span> ${esc(s.nome.split(' ')[0])}</button>`).join('')}</div></div>
+  return head+`
+  <div class="filters"><div class="seg"><button class="${!f?'on':''}" data-a="sf" data-s="">Todos</button>${S.staff.map(s=>`<button class="${f===s.id?'on':''}" data-a="sf" data-s="${s.id}"><span class="dot" style="background:${s.cor}"></span> ${esc(s.nome.split(' ')[0])}</button>`).join('')}</div></div>
   <div class="grid g2"><div class="card"><h2>${dLbl(d)}</h2>${list.map(t=>`<div style="display:flex;gap:6px;align-items:center"><div style="flex:1">${taskRow(t,true)}</div><button class="btn ic s" data-a="taskEdit" data-id="${t.id}" aria-label="Editar">${ic('pen')}</button></div>`).join('')||empty('Sem tarefas neste dia.')}</div>
   <div class="card"><h2>Por pessoa</h2>${S.staff.map(s=>{const mine=S.tasks.filter(t=>t.data===d&&t.staffId===s.id),dn=mine.filter(t=>t.estado==='feito').length;
     return `<div class="row"><span class="dot" style="background:${s.cor};width:14px;height:14px"></span><div class="t"><b>${esc(s.nome)}</b><small>${mine.map(t=>t.hora+' '+tipoLbl[t.tipo].toLowerCase()).join(' · ')||'Sem tarefas'}</small><div class="bar" style="margin-top:6px"><i style="width:${mine.length?dn/mine.length*100:0}%;background:${s.cor}"></i></div></div><span class="sm">${dn}/${mine.length}</span></div>`}).join('')}
   <h2 style="margin-top:20px">Rotina do dia</h2>${S.routines.slice().sort((a,b)=>a.hora.localeCompare(b.hora)).map(r=>`<div class="row"><b style="width:52px">${esc(r.hora)}</b><div class="t">${esc(r.titulo)}</div></div>`).join('')}</div></div>`;
 };
+/* ---------- rotas e mapa ---------- */
+function proj(pts,W=600,H=360,pad=34){
+  const lat0=pts.reduce((a,p)=>a+p.lat,0)/pts.length,k=Math.cos(lat0*Math.PI/180);
+  let x0=Math.min(...pts.map(p=>p.lng*k)),x1=Math.max(...pts.map(p=>p.lng*k)),y0=Math.min(...pts.map(p=>p.lat)),y1=Math.max(...pts.map(p=>p.lat));
+  const spanX=Math.max(x1-x0,.006),spanY=Math.max(y1-y0,.004),sc=Math.min((W-2*pad)/spanX,(H-2*pad)/spanY),cx=(x0+x1)/2,cy=(y0+y1)/2;
+  return {f:p=>[W/2+(p.lng*k-cx)*sc,H/2-(p.lat-cy)*sc],inv:(x,y)=>({lng:((x-W/2)/sc+cx)/k,lat:cy-(y-H/2)/sc}),W,H,sc};
+}
+function mapBg(P){
+  let g='';for(let x=0;x<=P.W;x+=40)g+=`<line x1="${x}" y1="0" x2="${x}" y2="${P.H}"/>`;for(let y=0;y<=P.H;y+=40)g+=`<line x1="0" y1="${y}" x2="${P.W}" y2="${y}"/>`;
+  const ppk=P.sc/111,bar=[.5,1,2,5,10,20].find(k=>k*ppk>=50)||20;
+  return `<g class="grid">${g}</g><g class="scale" transform="translate(16 ${P.H-16})"><line x1="0" y1="0" x2="${(bar*ppk).toFixed(1)}" y2="0"/><text x="0" y="-6">${bar} km</text></g><text class="nrt" x="${P.W-22}" y="26">N</text><path class="nrt" d="M${P.W-18} 32 l0 14 M${P.W-22} 36 l4-5 4 5"/>`;
+}
+const routeTasks=r=>r.stops.map(id=>S.tasks.find(t=>t.id===id)).filter(Boolean);
+const spt=t=>{const d=dog(t.dogId);return t.lat!=null?{lat:t.lat,lng:t.lng}:{lat:d.lat,lng:d.lng}};
+const rName=r=>r.nome||(r.tipo==='recolha'?'Recolhas':'Entregas');
+function routeMap(r){
+  const tk=routeTasks(r),base=S.settings.base,ds=tk.map(t=>({t,d:dog(t.dogId),p:spt(t)})).filter(x=>x.p.lat!=null);
+  if(!ds.length)return `<div class="map">${empty('Sem moradas marcadas no mapa.')}</div>`;
+  const sm=innerWidth<640,P=proj([base,...ds.map(x=>x.p)],sm?360:600,sm?320:360,sm?30:34),[bx,by]=P.f(base),pend=ds.filter(x=>x.t.estado!=='feito');
+  const line=arr=>[[bx,by],...arr.map(x=>P.f(x.p))].map((q,i)=>(i?'L':'M')+q[0].toFixed(1)+' '+q[1].toFixed(1)).join(' ');
+  const path=line(ds),pathP=line(pend),moving=pend.length&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
+  return `<div class="map"><svg viewBox="0 0 ${P.W} ${P.H}" role="img" aria-label="Mapa da rota com ${ds.length} paragens">${mapBg(P)}
+   <path d="${path}" class="rt-all"/>${pend.length?`<path d="${pathP}" class="rt-on"/>`:''}
+   ${moving?`<g class="walker"><circle r="6"/><animateMotion dur="${4+pend.length*2}s" repeatCount="indefinite" path="${pathP}"/></g>`:''}
+   <g transform="translate(${bx.toFixed(1)} ${by.toFixed(1)})" class="base"><circle r="15"/><path d="M-7 2 L0 -5 L7 2 M-5 0 V7 H5 V0"/></g><text class="lbl" x="${(bx+18).toFixed(1)}" y="${(by+4).toFixed(1)}">${esc(S.settings.empresa)}</text>
+   ${ds.map(x=>{const [px,py]=P.f(x.p),done=x.t.estado==='feito',n=r.stops.indexOf(x.t.id)+1,moved=x.t.lat!=null;
+     return `<g transform="translate(${px.toFixed(1)} ${py.toFixed(1)})" class="pin ${done?'done':''}"><path d="M0 0 C-10 -12 -13 -17 -13 -23 A13 13 0 1 1 13 -23 C13 -17 10 -12 0 0Z" style="fill:${done?'var(--mute)':zone(x.d.zoneId).cor}"/><text y="-19" text-anchor="middle">${done?'✓':n}</text></g><text class="lbl" x="${(px+15).toFixed(1)}" y="${(py-18).toFixed(1)}">${esc(x.d.nome)}${moved?' *':''}</text>`}).join('')}
+  </svg></div>`;
+}
+const gmaps=r=>{const b=S.settings.base,pts=routeTasks(r).filter(t=>t.estado!=='feito').map(spt).filter(p=>p.lat!=null);if(!pts.length)return '';
+  const last=pts.at(-1),way=pts.slice(0,-1).map(p=>p.lat+','+p.lng).join('|');
+  return `https://www.google.com/maps/dir/?api=1&origin=${b.lat},${b.lng}&destination=${last.lat},${last.lng}${way?'&waypoints='+encodeURIComponent(way):''}&travelmode=driving`};
+function routeList(r){
+  const tk=routeTasks(r),pend=tk.filter(t=>t.estado!=='feito'),done=tk.filter(t=>t.estado==='feito'),adm=me.role==='admin',verb=r.tipo==='recolha'?'Levantado':'Entregue';
+  return `<div class="stops">${pend.map((t,i)=>{const d=dog(t.dogId),o=own(d.ownerId),n=r.stops.indexOf(t.id)+1,p=spt(t),moved=t.lat!=null||(t.morada&&t.morada!==d.morada);
+    return `<div class="stop" id="stop-${t.id}"><span class="num" style="background:${zone(d.zoneId).cor}">${n}</span>${avatar(d,48)}
+    <div class="t"><b>${esc(d.nome)} <span class="mute sm" style="font-weight:500">· ${esc(t.hora)}${t.horaFixa?' (fixa)':''}</span></b><small>${esc(o.nome)} · <a href="tel:${esc(o.tel.replace(/\s/g,''))}">${ic('phone','style="width:13px;height:13px;vertical-align:-2px"')} ${esc(o.tel)}</a>${d.contacto2?.tel?` · 2.º ${esc(d.contacto2.tel)}`:''}</small><small>${ic('pin','style="width:13px;height:13px;vertical-align:-2px"')} ${esc(t.morada||d.morada||'Sem morada')}${moved?' <span class="chip warn" style="padding:0 7px;font-size:11.5px">só hoje</span>':''}${p.lat!=null?` · <a href="https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lng}" target="_blank" rel="noopener">navegar</a>`:''}</small>${t.nota?`<small>${esc(t.nota)}</small>`:''}</div>
+    <div class="sa">${adm&&pend.length>1?`<button class="btn ic s" data-a="stopMove" data-r="${r.id}" data-id="${t.id}" data-n="-1" aria-label="Subir" ${i?'':'disabled'}>${ic('up')}</button><button class="btn ic s" data-a="stopMove" data-r="${r.id}" data-id="${t.id}" data-n="1" aria-label="Descer" ${i<pend.length-1?'':'disabled'}>${ic('down')}</button>`:''}${adm?`<button class="btn ic s" data-a="stopEdit" data-id="${t.id}" aria-label="Editar paragem ${esc(d.nome)}">${ic('pen')}</button>`:''}
+    <button class="tick" data-a="stopDone" data-id="${t.id}" aria-label="${verb}: ${esc(d.nome)}">${ic('check')}</button></div></div>`}).join('')||`<div class="empty">${dogSit()}<p>Rota concluída.</p></div>`}</div>
+  ${done.length?`<details class="donel"><summary>${verb}s (${done.length})</summary>${done.map(t=>{const d=dog(t.dogId);return `<div class="row">${avatar(d,36)}<div class="t">${esc(d.nome)}<small>${verb.toLowerCase()} às ${hm(t.feitoEm||Date.now())} · ${esc(t.morada||d.morada||'')}</small></div><button class="btn s" data-a="stopUndo" data-id="${t.id}">Anular</button></div>`}).join('')}</details>`:''}`;
+}
+function routeBlock(r){
+  const tk=routeTasks(r),dn=tk.filter(t=>t.estado==='feito').length,st=stf(r.staffId),gm=gmaps(r),adm=me.role==='admin',tpl=S.routeTemplates.find(x=>x.id===r.tplId);
+  return `<div class="card rblock"><h2>${ic('route')} ${esc(rName(r))} · ${esc(r.hora)} <span class="chip"><span class="dot" style="background:${st.cor}"></span>${esc(st.nome)}</span><span class="chip ${dn===tk.length?'ok':''}">${dn}/${tk.length}</span>${tpl?`<span class="chip">${ic('cal','style="width:13px;height:13px"')} habitual</span>`:''}
+  ${adm?`<button class="btn s" data-a="routeEdit" data-id="${r.id}">${ic('pen')} Editar rota</button>`:''}</h2>
+  ${routeMap(r)}
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 4px">${gm?`<a class="btn d s" href="${gm}" target="_blank" rel="noopener">${ic('car')} Abrir percurso no Google Maps</a>`:''}${adm&&tk.length-dn>2?`<button class="btn s" data-a="routeOpt" data-id="${r.id}">Ordenar pela mais perto</button>`:''}${adm?`<button class="btn s" data-a="tplFromRoute" data-id="${r.id}">${ic('cal')} ${tpl?'Atualizar rota guardada':'Guardar como habitual'}</button>`:''}</div>
+  <p class="sm mute" style="margin:4px 0 0">Toca no visto quando ${r.tipo==='recolha'?'levantares':'entregares'} o ${esc(s1().toLowerCase())}: sai da lista e o dono e a administração são avisados.${adm?' O lápis muda hora e local só desta vez.':''}</p>
+  ${routeList(r)}</div>`;
+}
+function routesView(d){
+  const rs=S.routes.filter(r=>r.data===d).sort((a,b)=>a.hora.localeCompare(b.hora)),wd=wday(d),adm=me.role==='admin';
+  const due=S.routeTemplates.filter(t=>(t.dias||[]).includes(wd)),missing=due.filter(t=>!rs.some(r=>r.tplId===t.id));
+  const byStaff=S.staff.map(x=>({x,n:rs.filter(r=>r.staffId===x.id)})).filter(y=>y.n.length);
+  return `${adm?`<div class="card" style="margin-bottom:16px"><h2>${ic('cal')} Rotas habituais de ${esc(pd(d).toLocaleDateString('pt-PT',{weekday:'long'}))}<button class="btn s" data-a="tplList">Todas as guardadas (${S.routeTemplates.length})</button></h2>
+   ${due.length?due.map(t=>{const made=rs.find(r=>r.tplId===t.id),st=stf(t.staffId);return `<div class="row">${ic('route')}<div class="t"><b>${esc(t.nome)}</b><small>${esc(t.hora)} · ${t.tipo==='recolha'?'recolha':'entrega'} · ${t.stops.length} paragens · <span class="dot" style="background:${st.cor}"></span> ${esc(st.nome)}</small></div>${made?`<span class="chip ok">${ic('check','style="width:14px;height:14px"')} Criada</span>`:`<button class="btn p s" data-a="tplUse" data-id="${t.id}">Criar</button>`}</div>`}).join('')+(missing.length>1?`<div style="margin-top:10px"><button class="btn s" data-a="tplUseAll">Criar todas (${missing.length})</button></div>`:''):'<p class="mute sm" style="margin:0">Nenhuma rota guardada para este dia da semana.</p>'}</div>`:''}
+  ${byStaff.length>0?`<div class="filters">${byStaff.map(y=>`<span class="chip"><span class="dot" style="background:${y.x.cor}"></span>${esc(y.x.nome)}: ${y.n.length} rota${y.n.length>1?'s':''} (${y.n.map(r=>r.hora).join(', ')})</span>`).join('')}</div>`:''}
+  ${rs.length?`<div class="grid" style="gap:16px">${rs.map(routeBlock).join('')}</div>`:`<div class="card">${empty('Sem rotas neste dia.')}${adm?`<div style="text-align:center"><button class="btn p" data-a="routeNew">${ic('route')} Criar rota</button></div>`:''}</div>`}`;
+}
+function dogChecklist(sel,inRoutes){
+  return S.dogs.map(dd=>{const other=inRoutes[dd.id];return `<label class="check rdog"><input type="checkbox" name="dogs" value="${dd.id}" ${sel.includes(dd.id)?'checked':''}>${avatar(dd,34)}<span><b>${esc(dd.nome)}</b> <span class="mute sm">· ${esc(own(dd.ownerId).nome)}</span><br><span class="sm ${dd.lat==null?'bad-t':'mute'}">${esc(dd.morada||'Sem morada')}${dd.lat==null?' — sem ponto no mapa':''}</span>${other?`<br><span class="sm" style="color:var(--warn)">Já está em: ${esc(other)}</span>`:''}</span></label>`}).join('');
+}
+function routeForm(){
+  const d=sub.day||today(),ins=S.stays.filter(s=>s.inicio===d).map(s=>s.dogId),outs=S.stays.filter(s=>s.fim===d).map(s=>s.dogId),inR={};
+  S.routes.filter(r=>r.data===d).forEach(r=>routeTasks(r).forEach(t=>inR[t.dogId]=rName(r)+' '+r.hora));
+  return `<div class="mh"><h2>Nova rota</h2><button class="btn ic" data-a="close" aria-label="Fechar">${ic('x')}</button></div>
+  <form data-f="routeSave" class="grid" style="gap:14px">
+  <div class="types"><label><input type="radio" name="tipo" value="recolha" checked><span>Recolhas (ir buscar)</span></label><label><input type="radio" name="tipo" value="entrega"><span>Entregas (levar a casa)</span></label></div>
+  <div class="fg"><label class="f">Nome (opcional)<input name="nome" placeholder="Ex.: Recolhas manhã — Darque"></label><label class="f">Dia<input type="date" name="data" value="${d}" required></label><label class="f">Hora de saída<input type="time" name="hora" value="08:30" required></label><label class="f">Quem vai<select name="staffId">${S.staff.map(x=>`<option value="${x.id}">${esc(x.nome)}${S.routes.some(r=>r.data===d&&r.staffId===x.id)?' (já tem rota neste dia)':''}</option>`).join('')}</select></label></div>
+  <div><b class="sm">${esc(sp())} a incluir</b> <span class="sm mute">— marcados: entradas (recolha) e saídas (entrega) deste dia</span>
+   <div class="rlist" data-ins="${ins.join(',')}" data-outs="${outs.join(',')}">${dogChecklist(ins,inR)}</div></div>
+  <p class="sm mute" style="margin:0">A ordem é feita a partir do hotel (${esc(S.settings.base.morada)}), indo sempre à morada mais perto. Depois podes mudar ordem, horas e moradas. O mesmo colaborador pode ter várias rotas no mesmo dia.</p>
+  <div class="ma"><button type="button" class="btn" data-a="close">Cancelar</button><button class="btn p">Criar rota</button></div></form>`;
+}
+function routeEditForm(r){
+  const inR={},have=routeTasks(r).map(t=>t.dogId);
+  S.routes.filter(x=>x.data===r.data&&x.id!==r.id).forEach(x=>routeTasks(x).forEach(t=>inR[t.dogId]=rName(x)+' '+x.hora));
+  return `<div class="mh"><h2>Editar rota</h2><button class="btn ic" data-a="close" aria-label="Fechar">${ic('x')}</button></div>
+  <form data-f="routeEditSave" data-id="${r.id}" class="grid" style="gap:14px">
+  <div class="fg"><label class="f">Nome<input name="nome" value="${esc(r.nome||'')}" placeholder="${esc(rName(r))}"></label><label class="f">Dia<input type="date" name="data" value="${r.data}" required></label><label class="f">Hora de saída<input type="time" name="hora" value="${esc(r.hora)}" required></label><label class="f">Quem vai<select name="staffId">${S.staff.map(x=>`<option value="${x.id}" ${x.id===r.staffId?'selected':''}>${esc(x.nome)}</option>`).join('')}</select></label></div>
+  <label class="check"><input type="checkbox" name="retime"> Recalcular as horas das paragens por fazer a partir da saída (15 min entre cada)</label>
+  <div><b class="sm">Paragens</b> <span class="sm mute">— desmarca para tirar da rota; marca outros para acrescentar no fim</span>
+   <div class="rlist">${dogChecklist(have,inR)}</div></div>
+  <div class="ma"><button type="button" class="btn" data-a="routeDel" data-id="${r.id}">Apagar rota</button><button type="button" class="btn" data-a="close">Cancelar</button><button class="btn p">Guardar</button></div></form>`;
+}
+function stopForm(t){
+  const d=dog(t.dogId),p=spt(t);
+  return `<div class="mh">${avatar(d,48)}<h2>${esc(d.nome)} — só nesta rota</h2><button class="btn ic" data-a="close" aria-label="Fechar">${ic('x')}</button></div>
+  <form data-f="stopSave" data-id="${t.id}" class="grid" style="gap:14px">
+  <div class="fg"><label class="f">Hora<input type="time" name="hora" value="${esc(t.hora)}" required></label><label class="f">Nota para quem vai<input name="nota" value="${esc(t.nota||'')}" placeholder="Ex.: tocar na campainha do 2.º"></label></div>
+  <label class="f">Local de ${t.tipo==='recolha'?'recolha':'entrega'}<input name="morada" value="${esc(t.morada||d.morada||'')}"></label>
+  <div><b class="sm">Ponto no mapa</b> <span class="sm mute">— toca para mudar</span>${pickMap({id:d.id,lat:p.lat,lng:p.lng})}<input type="hidden" name="lat" value="${p.lat??''}"><input type="hidden" name="lng" value="${p.lng??''}"></div>
+  <p class="sm mute" style="margin:0">Morada da ficha: ${esc(d.morada||'—')}</p>
+  <label class="check"><input type="checkbox" name="fixar"> Passar a ser a morada habitual (atualiza a ficha)</label>
+  <div class="ma"><button type="button" class="btn" data-a="stopRemove" data-id="${t.id}">Tirar da rota</button><button type="button" class="btn" data-a="stopReset" data-id="${t.id}">Repor morada da ficha</button><button class="btn p">Guardar</button></div></form>`;
+}
+function tplForm(t,fromRoute){
+  return `<div class="mh"><h2>${fromRoute?'Guardar rota habitual':'Editar rota guardada'}</h2><button class="btn ic" data-a="close" aria-label="Fechar">${ic('x')}</button></div>
+  <form data-f="tplSave" data-id="${t.id||''}" data-route="${fromRoute||''}" class="grid" style="gap:14px">
+  <div class="fg"><label class="f">Nome<input name="nome" value="${esc(t.nome||'')}" required></label><label class="f">Hora de saída<input type="time" name="hora" value="${esc(t.hora)}" required></label><label class="f">Quem vai<select name="staffId">${S.staff.map(x=>`<option value="${x.id}" ${x.id===t.staffId?'selected':''}>${esc(x.nome)}</option>`).join('')}</select></label></div>
+  <div><b class="sm">Dias da semana</b><div class="types">${DIAS.map((n,i)=>`<label><input type="checkbox" name="dias" value="${i+1}" ${(t.dias||[]).includes(i+1)?'checked':''}><span>${n}</span></label>`).join('')}</div></div>
+  <div class="panel sm"><b>Paragens pela ordem (${t.stops.length})</b>${t.stops.map((x,i)=>{const d=dog(x.dogId);return `<div class="row"><span class="num-s">${i+1}</span><div class="t">${esc(d.nome)}<small>${esc(x.hora||'')} · ${esc(d.morada||'')}${x.morada&&x.morada!==d.morada?` (só nesta rota: ${esc(x.morada)})`:''}</small></div></div>`}).join('')}</div>
+  ${fromRoute&&t.stops.some(x=>x.lat!=null||(x.morada&&x.morada!==dog(x.dogId).morada))?`<label class="check"><input type="checkbox" name="locais"> Guardar também os locais alterados só nesta rota</label>`:''}
+  <p class="sm mute" style="margin:0">${fromRoute?'Guarda a ordem e as horas. Os locais vêm da ficha de cada animal, salvo se marcares a opção acima.':'Para mudar paragens, cria a rota num dia, edita-a e usa «Atualizar rota guardada».'}</p>
+  <div class="ma">${t.id&&!fromRoute?`<button type="button" class="btn" data-a="tplDel" data-id="${t.id}">Apagar</button>`:''}<button type="button" class="btn" data-a="close">Cancelar</button><button class="btn p">Guardar</button></div></form>`;
+}
+function tplListView(){
+  const d=sub.day||today();
+  return `<div class="mh"><h2>Rotas guardadas</h2><button class="btn ic" data-a="close" aria-label="Fechar">${ic('x')}</button></div>
+  ${S.routeTemplates.map(t=>{const st=stf(t.staffId);return `<div class="row">${ic('route')}<div class="t"><b>${esc(t.nome)}</b><small>${(t.dias||[]).map(n=>DIAS[n-1]).join(', ')||'Sem dias'} · ${esc(t.hora)} · ${t.tipo==='recolha'?'recolha':'entrega'} · ${t.stops.length} paragens · ${esc(st.nome)}</small></div><button class="btn s" data-a="tplUse" data-id="${t.id}">Usar em ${dLbl(d)}</button><button class="btn ic s" data-a="tplEdit" data-id="${t.id}" aria-label="Editar">${ic('pen')}</button></div>`}).join('')||empty('Ainda não guardaste rotas. Abre uma rota e usa «Guardar como habitual».')}
+  ${S.routeTemplates.length?`<div class="ma"><button class="btn d" data-a="tplWeek">${ic('cal')} Criar as rotas habituais dos próximos 7 dias</button></div>`:''}`;
+}
+
+function pickMap(d){
+  const pts=[S.settings.base,...S.dogs.filter(x=>x.lat!=null)],P=proj(pts,600,300,24),[bx,by]=P.f(S.settings.base);
+  window.__pick=P;const cur=d.lat!=null?P.f(d):null;
+  return `<div class="map pick"><svg viewBox="0 0 600 300" data-pick="1" style="cursor:crosshair">${mapBg(P)}
+   ${S.dogs.filter(x=>x.lat!=null&&x.id!==d.id).map(x=>{const [px,py]=P.f(x);return `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="4" class="other"/>`}).join('')}
+   <g transform="translate(${bx.toFixed(1)} ${by.toFixed(1)})" class="base"><circle r="12"/><path d="M-6 2 L0 -4 L6 2 M-4 0 V6 H4 V0"/></g>
+   <g id="pickPin" class="pin" transform="translate(${cur?cur[0].toFixed(1):-50} ${cur?cur[1].toFixed(1):-50})"><path d="M0 0 C-10 -12 -13 -17 -13 -23 A13 13 0 1 1 13 -23 C13 -17 10 -12 0 0Z" style="fill:var(--acc)"/><circle cy="-23" r="4.5" fill="#fff"/></g></svg></div>`;
+}
+
 function taskForm(t){
   t=t||{id:'',tipo:'recolha',dogId:S.dogs[0]?.id,staffId:S.staff[0]?.id,data:sub.day||today(),hora:'09:00',morada:'',estado:'pendente'};
   return `<div class="mh"><h2>${t.id?'Editar tarefa':'Nova tarefa'}</h2><button class="btn ic" data-a="close" aria-label="Fechar">${ic('x')}</button></div>
@@ -864,7 +1062,7 @@ V.registos=()=>{const f=sub.dog||'';
 
 /* ---------- chat ---------- */
 V.chat=()=>{
-  S.seen[me.role+':'+(me.id||'')]=Date.now();save();
+  {const k=me.role+':'+(me.id||''),last=Math.max(0,...S.msgs.map(m=>m.ts));if((S.seen[k]||0)<last){S.seen[k]=last;save()}}
   const isOwner=me.role==='owner',oid=isOwner?me.id:(sub.oid||S.owners[0]?.id);
   const ms=S.msgs.filter(m=>m.ownerId===oid).sort((a,b)=>a.ts-b.ts);
   const thread=isOwner?'':`<div class="th">${S.owners.map(o=>{const last=S.msgs.filter(m=>m.ownerId===o.id).sort((a,b)=>b.ts-a.ts)[0],ds=S.dogs.filter(d=>d.ownerId===o.id);
@@ -891,7 +1089,8 @@ V.hoje=()=>{
   const s=stf(me.id),t=today(),mine=S.tasks.filter(x=>x.data===t&&x.staffId===me.id).sort((a,b)=>a.hora.localeCompare(b.hora)),pres=presentOn(t);
   return top('Olá, '+esc(s.nome.split(' ')[0]))+`
   <div class="hello"><div><h2 style="font-size:24px">${mine.filter(x=>x.estado!=='feito').length} tarefas por fazer</h2><p>${pres.length} ${sp().toLowerCase()} cá hoje. Cada registo avisa o dono na hora.</p></div>${dogSit()}</div>
-  <div class="grid g2"><div class="card"><h2>As minhas tarefas</h2>${mine.map(x=>taskRow(x,true)).join('')||empty('Sem tarefas para ti hoje.')}</div>
+  ${S.routes.filter(r=>r.data===t&&r.staffId===me.id).sort((a,b)=>a.hora.localeCompare(b.hora)).map(r=>`<div style="margin-bottom:16px">${routeBlock(r)}</div>`).join('')}
+  <div class="grid g2"><div class="card"><h2>As minhas tarefas</h2>${mine.filter(x=>!x.routeId).map(x=>taskRow(x,true)).join('')||empty('Sem outras tarefas hoje.')}</div>
   <div class="card"><h2>Registo rápido</h2><div class="big-act">${[['Refeição','box'],['Passeio','paw'],['Treino','whistle'],['Brincadeira','paw'],['Descanso','moon'],['Foto','cam']].map(([k,i])=>`<button class="btn" data-a="quick" data-t="${k}">${ic(i)} ${k}</button>`).join('')}<button class="btn" data-a="quick" data-t="Chamada de atenção" style="color:var(--bad)">${ic('tooth')} Atenção</button><button class="btn" data-a="payEdit">${ic('euro')} Pagamento</button></div>
   <h2 style="margin-top:20px">Cá hoje</h2><div style="display:flex;gap:8px;flex-wrap:wrap">${pres.map(st=>`<button style="border:0;background:none;cursor:pointer;padding:0" data-a="dogOpen" data-id="${st.dogId}" aria-label="${esc(dog(st.dogId).nome)}">${avatar(dog(st.dogId),50)}</button>`).join('')}</div></div></div>`;
 };
@@ -923,7 +1122,7 @@ V.meu=()=>{
 };
 V.novidades=()=>{
   const ids=S.dogs.filter(d=>d.ownerId===me.id).map(d=>d.id);
-  S.notifs.forEach(n=>{if(n.ownerId===me.id)n.read=true});save();
+  {let ch=false;S.notifs.forEach(n=>{if(n.ownerId===me.id&&!n.read){n.read=true;ch=true}});if(ch)save()}
   return top('Novidades')+`<p class="mute" style="margin-top:-10px">Cada vez que a equipa regista algo, aparece aqui na hora.</p><div class="card feed">${S.logs.filter(l=>ids.includes(l.dogId)).slice(0,60).map(logRow).join('')||empty('Ainda sem novidades.')}</div>`;
 };
 
@@ -955,9 +1154,7 @@ const A={
  dogDel:e=>{const d=dog(e.id);modal(`<div class="mh"><h2>Apagar ${esc(d.nome)}?</h2></div><p>A ficha, as estadias e as tarefas deste animal são apagadas. Os registos ficam no histórico.</p><div class="ma"><button class="btn" data-a="dogOpen" data-id="${d.id}">Cancelar</button><button class="btn p" data-a="dogDelOk" data-id="${d.id}">Apagar</button></div>`)},
  dogDelOk:e=>{S.dogs=S.dogs.filter(d=>d.id!==e.id);S.stays=S.stays.filter(s=>s.dogId!==e.id);S.tasks=S.tasks.filter(t=>t.dogId!==e.id);S.charges=S.charges.filter(c=>c.dogId!==e.id||c.pago>0);save();close();render();toast('Ficha apagada',false)},
  avDel:e=>{const d=dog(e.id);d.avisos=d.avisos.filter(a=>a.id!==e.av);save();modal(dogView(d));render()},
- doTask:e=>{const t=S.tasks.find(x=>x.id===e.id);t.estado='feito';t.feitoEm=Date.now();
-   const txt={recolha:'Foi recolhido em casa',entrega:'Foi entregue em casa',treino:'Sessão de treino feita',petsitting:'Visita de petsitting feita'}[t.tipo];
-   addLog(t.dogId,tipoLbl[t.tipo],txt+' por '+meName().split(' ')[0]+' às '+hm(Date.now()));save();render();toast(`${dog(t.dogId).nome}: ${tipoLbl[t.tipo].toLowerCase()} registada. Dono avisado.`)},
+ doTask:e=>{const t=S.tasks.find(x=>x.id===e.id);completeTask(t);save();render();toast(`${dog(t.dogId).nome}: ${tipoLbl[t.tipo].toLowerCase()} registada. Dono avisado.`)},
  slept:e=>{const s=S.stays.find(x=>x.id===e.id);addLog(s.dogId,'Dormida','Ficou a dormir na '+ken(s.kennelId).nome);save();render();toast(`${dog(s.dogId).nome} deitado na ${ken(s.kennelId).nome}`)},
  stayEdit:e=>{if(me.role!=='admin')return;modal(stayForm(e.id&&S.stays.find(s=>s.id===e.id)));checkStay()},
  stayDel:e=>{dropCharge('stay',e.id);S.stays=S.stays.filter(s=>s.id!==e.id);save();close();render()},
@@ -976,6 +1173,30 @@ const A={
  stk:e=>{const i=S.stock.find(x=>x.id===e.id);i.qtd=Math.max(0,Math.round((+i.qtd+ +e.n)*10)/10);save();render()},
  payEdit:e=>{modal(payForm(e.owner,e.charge));payTotal()},
  ptab:e=>{sub.tab=e.t;render()},
+ atab:e=>{sub.atab=e.t;render()},
+ routeNew:()=>modal(routeForm()),
+ routeDel:e=>{const r=S.routes.find(x=>x.id===e.id);modal(`<div class="mh"><h2>Apagar rota?</h2></div><p>As paragens por fazer saem da agenda e o valor lançado aos donos é retirado. As já feitas ficam.</p><div class="ma"><button class="btn" data-a="close">Cancelar</button><button class="btn p" data-a="routeDelOk" data-id="${r.id}">Apagar</button></div>`)},
+ routeDelOk:e=>{const r=S.routes.find(x=>x.id===e.id);routeTasks(r).filter(t=>t.estado!=='feito').forEach(t=>{dropCharge('task',t.id);S.tasks=S.tasks.filter(x=>x.id!==t.id)});S.routes=S.routes.filter(x=>x.id!==e.id);save();close();render()},
+ routeOpt:e=>{const r=S.routes.find(x=>x.id===e.id),tk=routeTasks(r),done=tk.filter(t=>t.estado==='feito'),pend=orderStops(S.settings.base,tk.filter(t=>t.estado!=='feito').map(t=>({tid:t.id,...spt(t)})));
+   r.stops=[...done.map(t=>t.id),...pend.map(p=>p.tid)];retime(r);save();render();toast('Ordem atualizada pela mais perto',false)},
+ stopMove:e=>{const r=S.routes.find(x=>x.id===e.r),pend=routeTasks(r).filter(t=>t.estado!=='feito').map(t=>t.id),i=pend.indexOf(e.id),j=i+ +e.n;if(j<0||j>=pend.length)return;[pend[i],pend[j]]=[pend[j],pend[i]];
+   r.stops=[...routeTasks(r).filter(t=>t.estado==='feito').map(t=>t.id),...pend];retime(r);save();render()},
+ stopEdit:e=>modal(stopForm(S.tasks.find(t=>t.id===e.id))),
+ stopReset:e=>{const t=S.tasks.find(x=>x.id===e.id),d=dog(t.dogId);t.lat=null;t.lng=null;t.morada=d.morada||'';save();close();render();toast('Morada da ficha reposta',false)},
+ stopRemove:e=>{const t=S.tasks.find(x=>x.id===e.id),r=S.routes.find(x=>x.id===t.routeId);if(r)r.stops=r.stops.filter(id=>id!==t.id);dropCharge('task',t.id);S.tasks=S.tasks.filter(x=>x.id!==t.id);save();close();render();toast(`${dog(t.dogId).nome} saiu da rota`,false)},
+ routeEdit:e=>modal(routeEditForm(S.routes.find(r=>r.id===e.id))),
+ tplFromRoute:e=>{const r=S.routes.find(x=>x.id===e.id),old=S.routeTemplates.find(x=>x.id===r.tplId),tk=routeTasks(r);
+   modal(tplForm({id:old?.id||'',nome:old?.nome||r.nome||rName(r)+' '+r.hora,hora:r.hora,staffId:r.staffId,tipo:r.tipo,dias:old?.dias||[wday(r.data)],stops:tk.map(t=>({dogId:t.dogId,hora:t.hora,morada:t.morada,lat:t.lat,lng:t.lng}))},r.id))},
+ tplList:()=>modal(tplListView()),
+ tplEdit:e=>modal(tplForm(S.routeTemplates.find(x=>x.id===e.id))),
+ tplDel:e=>{S.routeTemplates=S.routeTemplates.filter(x=>x.id!==e.id);save();modal(tplListView());render()},
+ tplUse:e=>{const t=S.routeTemplates.find(x=>x.id===e.id),d=sub.day||today();routeFromTpl(S,t,d);sub.atab='rotas';save();close();render();toast(`«${t.nome}» criada para ${dLbl(d)}`,false)},
+ tplUseAll:()=>{const d=sub.day||today(),rs=S.routes.filter(r=>r.data===d);let n=0;S.routeTemplates.filter(t=>(t.dias||[]).includes(wday(d))&&!rs.some(r=>r.tplId===t.id)).forEach(t=>{routeFromTpl(S,t,d);n++});save();render();toast(`${n} rotas criadas`,false)},
+ tplWeek:()=>{let n=0;for(let i=0;i<7;i++){const d=addD(today(),i),rs=S.routes.filter(r=>r.data===d);S.routeTemplates.filter(t=>(t.dias||[]).includes(wday(d))&&!rs.some(r=>r.tplId===t.id)).forEach(t=>{routeFromTpl(S,t,d);n++})}save();close();render();toast(n?`${n} rotas criadas para os próximos 7 dias`:'As rotas da semana já estavam criadas',false)},
+ stopDone:(e,el)=>{const t=S.tasks.find(x=>x.id===e.id);if(!t||t.estado==='feito')return;const row=document.getElementById('stop-'+t.id);
+   const go=()=>{completeTask(t);save();render();toast(`${dog(t.dogId).nome} ${t.tipo==='recolha'?'levantado':'entregue'}. Dono e administração avisados.`)};
+   if(row&&!matchMedia('(prefers-reduced-motion: reduce)').matches){row.classList.add('out');setTimeout(go,280)}else go()},
+ stopUndo:e=>{const t=S.tasks.find(x=>x.id===e.id);t.estado='pendente';t.feitoEm=null;save();render()},
  per:e=>{sub.per=e.p;render()},
  ftab:e=>{sub.ftab=e.t;render()},
  smNav:e=>{const d=pd((sub.sm||lastMonths(2)[0])+'-01');d.setMonth(d.getMonth()+ +e.n);sub.sm=ymd(d).slice(0,7);render()},
@@ -1012,13 +1233,13 @@ const F={
    if(ownerId==='__novo'){if(!v.onome){toast('Escreve o nome do novo dono.',false);return}ownerId=uid();S.owners.push({id:ownerId,nome:v.onome,tel:v.otel||''})}
    let d=f.dataset.id?dog(f.dataset.id):null;
    if(!d){d={id:uid(),avisos:[],foto:''};S.dogs.push(d)}
-   Object.assign(d,{nome:v.nome,raca:v.raca,nasc:v.nasc,chip:v.chip,zoneId:v.zoneId,seguro:!!v.seguro,seguradora:v.seguradora,ownerId,contacto2:{nome:v.c2n,tel:v.c2t},alimentacao:v.alimentacao,notas:v.notas,
+   Object.assign(d,{nome:v.nome,raca:v.raca,nasc:v.nasc,chip:v.chip,zoneId:v.zoneId,seguro:!!v.seguro,seguradora:v.seguradora,ownerId,contacto2:{nome:v.c2n,tel:v.c2t},alimentacao:v.alimentacao,notas:v.notas,morada:v.morada,lat:v.lat===''?null:+v.lat,lng:v.lng===''?null:+v.lng,
      aut:{grupo:!!v.grupo,fotos:!!v.fotos,medicacao:!!v.medicacao,recolha:v.recolha}});
    if(pendFoto)d.foto=pendFoto;save();modal(dogView(d));render();toast('Ficha guardada',false)},
  avAdd:(v,f)=>{const d=dog(f.dataset.id);d.avisos.push({id:uid(),data:today(),nota:v.nota,by:meName()});addLog(d.id,'Chamada de atenção',v.nota);save();modal(dogView(d));render()},
  staySave:(v,f)=>{if(v.fim<v.inicio){toast('A saída tem de ser depois da entrada.',false);return}
    let s=f.dataset.id?S.stays.find(x=>x.id===f.dataset.id):null;if(!s){s={id:uid()};S.stays.push(s)}Object.assign(s,v);syncCharge(S,'stay',s);save();close();render();toast('Estadia guardada · valor em falta atualizado',false)},
- taskSave:(v,f)=>{let t=f.dataset.id?S.tasks.find(x=>x.id===f.dataset.id):null;if(!t){t={id:uid(),estado:'pendente',feitoEm:null};S.tasks.push(t)}Object.assign(t,v);syncCharge(S,'task',t);save();close();render();toast('Tarefa guardada · valor em falta atualizado',false)},
+ taskSave:(v,f)=>{if(!v.morada&&(v.tipo==='recolha'||v.tipo==='entrega'))v.morada=dog(v.dogId).morada||'';let t=f.dataset.id?S.tasks.find(x=>x.id===f.dataset.id):null;if(!t){t={id:uid(),estado:'pendente',feitoEm:null};S.tasks.push(t)}Object.assign(t,v);syncCharge(S,'task',t);save();close();render();toast('Tarefa guardada · valor em falta atualizado',false)},
  zoneSave:(v,f)=>{let z=f.dataset.id?zone(f.dataset.id):null;if(!f.dataset.id){z={id:uid()};S.zones.push(z)}Object.assign(z,{...v,capacidade:+v.capacidade||0});save();close();render()},
  kenSave:(v,f)=>{let k=f.dataset.id?ken(f.dataset.id):null;if(!f.dataset.id){k={id:uid()};S.kennels.push(k)}Object.assign(k,{...v,lugares:+v.lugares||1});save();close();render()},
  routSave:(v,f)=>{let r=f.dataset.id?S.routines.find(x=>x.id===f.dataset.id):null;if(!r){r={id:uid()};S.routines.push(r)}Object.assign(r,v);save();close();render()},
@@ -1039,6 +1260,25 @@ const F={
    save();close();render();toast(`${eur(q*pr)} em falta na conta de ${own(d.ownerId).nome}`,false)},
  expSave:(v,f)=>{let e=f.dataset.id?S.expenses.find(x=>x.id===f.dataset.id):null;if(!e){e={id:uid()};S.expenses.push(e)}
    Object.assign(e,{nome:v.nome,categoria:v.categoria,valor:+v.valor||0,tipo:v.tipo,freq:v.tipo==='periodica'?v.freq:'',inicio:v.inicio||'',fim:v.fim||'',meses:new FormData(f).getAll('meses').map(Number),data:v.tipo==='pontual'?v.data:''});save();close();render();toast('Despesa guardada',false)},
+ routeSave:(v,f)=>{const ids=new FormData(f).getAll('dogs');if(!ids.length){toast('Escolhe pelo menos um animal.',false);return}
+   const r=makeRoute(S,{data:v.data,staffId:v.staffId,tipo:v.tipo,hora:v.hora,dogIds:ids,nome:v.nome});sub.day=v.data;sub.atab='rotas';save();close();render();toast(`Rota criada com ${r.stops.length} paragens · ${stf(v.staffId).nome}`,false)},
+ routeEditSave:(v,f)=>{const r=S.routes.find(x=>x.id===f.dataset.id),want=new FormData(f).getAll('dogs'),tk=routeTasks(r);
+   tk.filter(t=>!want.includes(t.dogId)&&t.estado!=='feito').forEach(t=>{dropCharge('task',t.id);S.tasks=S.tasks.filter(x=>x.id!==t.id);r.stops=r.stops.filter(id=>id!==t.id)});
+   const svR=S.services.find(x=>x.tipo===r.tipo);let last=routeTasks(r).at(-1)?.hora||v.hora;
+   want.filter(id=>!tk.some(t=>t.dogId===id)).forEach(id=>{const d=dog(id);last=routeTasks(r).length?addMin(last,15):v.hora;const o={id:uid(),tipo:r.tipo,dogId:id,staffId:v.staffId,data:v.data,hora:last,horaFixa:false,morada:d.morada||'',lat:null,lng:null,estado:'pendente',feitoEm:null,serviceId:svR?.id,routeId:r.id};S.tasks.push(o);syncCharge(S,'task',o);r.stops.push(o.id)});
+   Object.assign(r,{nome:v.nome,data:v.data,hora:v.hora,staffId:v.staffId});routeTasks(r).forEach(t=>{t.staffId=v.staffId;if(t.data!==v.data){t.data=v.data;syncCharge(S,'task',t)}});
+   if(v.retime){routeTasks(r).forEach(t=>t.horaFixa=false);retime(r)}
+   sub.day=v.data;save();close();render();toast('Rota atualizada',false)},
+ stopSave:(v,f)=>{const t=S.tasks.find(x=>x.id===f.dataset.id),d=dog(t.dogId),lat=v.lat===''?null:+v.lat,lng=v.lng===''?null:+v.lng;
+   t.hora=v.hora;t.horaFixa=true;t.nota=v.nota;t.morada=v.morada;
+   if(v.fixar){d.morada=v.morada;d.lat=lat;d.lng=lng;t.lat=null;t.lng=null}else{const same=lat===d.lat&&lng===d.lng;t.lat=same?null:lat;t.lng=same?null:lng}
+   save();close();render();toast(v.fixar?'Paragem e ficha atualizadas':'Paragem alterada só nesta rota',false)},
+ tplSave:(v,f)=>{const dias=new FormData(f).getAll('dias').map(Number);if(!dias.length){toast('Escolhe pelo menos um dia da semana.',false);return}
+   let t=f.dataset.id?S.routeTemplates.find(x=>x.id===f.dataset.id):null;const r=f.dataset.route?S.routes.find(x=>x.id===f.dataset.route):null;
+   if(!t){t={id:uid()};S.routeTemplates.push(t)}
+   Object.assign(t,{nome:v.nome,hora:v.hora,staffId:v.staffId,dias});
+   if(r){t.tipo=r.tipo;t.stops=routeTasks(r).map(x=>v.locais?{dogId:x.dogId,hora:x.hora,morada:x.morada,lat:x.lat,lng:x.lng}:{dogId:x.dogId,hora:x.hora});r.tplId=t.id;if(!r.nome)r.nome=v.nome}
+   save();close();render();toast(`Rota «${v.nome}» guardada · ${dias.map(n=>DIAS[n-1]).join(', ')}`,false)},
  salSave:v=>{let x=S.salaries.find(y=>y.staffId===v.staffId&&y.mes===v.mes);if(!x){x={id:uid()};S.salaries.push(x)}Object.assign(x,{staffId:v.staffId,mes:v.mes,salario:+v.salario||0,premios:+v.premios||0,nota:v.nota,reciboEntregue:!!v.reciboEntregue,pagoEm:today()});sub.sm=v.mes;save();close();render();toast('Salário registado',false)},
  hoSave:(v,f)=>{const d=f.dataset;let h=S.handovers.find(x=>x.staffId===d.staff&&x.mes===d.mes);if(!h){h={id:uid()};S.handovers.push(h)}Object.assign(h,{staffId:d.staff,mes:d.mes,esperado:+d.esp,entregue:+v.entregue,nota:v.nota,ts:Date.now()});save();close();render();const df=+v.entregue-+d.esp;toast(Math.abs(df)<.01?'Bate certo':'Diferença de '+eur(df),false)},
  svcSave:(v,f)=>{let s=f.dataset.id?svc(f.dataset.id):null;if(!f.dataset.id){s={id:uid()};S.services.push(s)}Object.assign(s,{...v,preco:+v.preco||0,min:+v.min||0});save();close();render()},
@@ -1048,6 +1288,7 @@ const F={
  msgSend:(v,f)=>{S.msgs.push({id:uid(),ownerId:f.dataset.oid,from:me.role==='owner'?'owner':'team',by:meName(),text:v.text,ts:Date.now()});save();render();scrollMsgs();const i=$('#msgs')?.parentElement.querySelector('input');i&&i.focus()},
  setSave:v=>{Object.assign(S.settings,{empresa:v.empresa||'PetHome',especie:v.especie||'Cão',especies:v.especies||'Cães',nif:v.nif||'',morada:v.morada||''});save();render();toast('Definições guardadas',false)}
 };
+function retime(r){let cur=r.hora;routeTasks(r).forEach((t,i)=>{if(t.estado==='feito'||t.horaFixa){cur=t.hora}else{t.hora=i?cur:r.hora;}cur=addMin(t.hora,15)})}
 function dropCharge(kind,id){S.charges=S.charges.filter(c=>!(c.ref&&c.ref.kind===kind&&c.ref.id===id&&!c.pago))}
 function scrollMsgs(){const m=$('#msgs');if(m)m.scrollTop=m.scrollHeight}
 function checkStay(){
@@ -1064,6 +1305,11 @@ document.addEventListener('click',ev=>{
   const el=ev.target.closest('[data-a]');if(!el)return;
   const fn=A[el.dataset.a];if(fn){ev.preventDefault();fn(el.dataset,el)}
 });
+document.addEventListener('pointerdown',ev=>{
+  const sv=ev.target.closest('svg[data-pick]');if(!sv||!window.__pick)return;
+  const pt=sv.createSVGPoint();pt.x=ev.clientX;pt.y=ev.clientY;const q=pt.matrixTransform(sv.getScreenCTM().inverse()),ll=window.__pick.inv(q.x,q.y),f=sv.closest('form');
+  f.lat.value=ll.lat.toFixed(5);f.lng.value=ll.lng.toFixed(5);document.getElementById('pickPin').setAttribute('transform',`translate(${q.x.toFixed(1)} ${q.y.toFixed(1)})`);
+});
 document.addEventListener('submit',ev=>{const f=ev.target;if(!f.dataset.f)return;ev.preventDefault();F[f.dataset.f](Object.fromEntries(new FormData(f)),f)});
 let qt;
 document.addEventListener('input',ev=>{
@@ -1077,6 +1323,7 @@ document.addEventListener('change',ev=>{
   if(t.id==='logDog'){sub.dog=t.value;render()}
   if(t.closest('form[data-f=staySave]'))checkStay();
   if(t.name==='tipo'&&t.closest('form[data-f=expSave]'))expShow();
+  if(t.name==='tipo'&&t.closest('form[data-f=routeSave]')){const box=t.form.querySelector('.rlist'),set=(t.value==='recolha'?box.dataset.ins:box.dataset.outs).split(',');box.querySelectorAll('input').forEach(i=>i.checked=set.includes(i.value))}
   if(t.id==='payOwner'){$('#payPend').innerHTML=payPend(t.value);payTotal()}
   if(t.closest('form[data-f=paySave]')&&(t.name==='ch'||t.name==='modo'))payTotal();
   if(t.name==='tipo'&&t.closest('form[data-f=taskSave]')){const sl=t.form.serviceId,o=[...sl.options].find(o=>o.dataset.t===t.value);if(o)sl.value=o.value}
@@ -1090,10 +1337,11 @@ function shrink(file,max=480){return new Promise((ok,no)=>{const r=new FileReade
 
 /* tempo real entre separadores */
 function onSync(){
-  const before=me&&me.role==='owner'?S.notifs.filter(n=>n.ownerId===me.id).length:0,beforeMsg=S.msgs.length;
+  const before=me&&me.role==='owner'?S.notifs.filter(n=>n.ownerId===me.id).length:0,beforeMsg=S.msgs.length,beforeA=S.notifs.filter(n=>n.to==='admin').length;
   S=load();
   if(!me)return;
   if(me.role==='owner'){const mine=S.notifs.filter(n=>n.ownerId===me.id);mine.slice(0,Math.max(0,mine.length-before)).forEach(n=>toast(n.text))}
+  if(me.role==='admin'){const a=S.notifs.filter(n=>n.to==='admin');a.slice(0,Math.max(0,a.length-beforeA)).forEach(n=>toast(n.text))}
   const nm=S.msgs.slice(beforeMsg).filter(m=>me.role==='owner'?(m.ownerId===me.id&&m.from==='team'):m.from==='owner');nm.forEach(m=>toast(`${m.by}: ${m.text}`,false));
   if(!$('#ov').hidden)shell();else{const ae=document.activeElement,typing=ae&&ae.tagName==='INPUT'&&ae.value;if(!typing){render();scrollMsgs()}else shell()}
 }

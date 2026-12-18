@@ -16,6 +16,10 @@
 - Foto (ou inicial) dentro de um círculo da cor da zona.
 - Um **dente** branco por chamada de atenção, à volta do anel (até 9, depois `+n`).
 
+## Mapa
+- SVG com grelha leve, escala e norte; hotel em casa escura, paragens em pino da cor da zona com número; percurso tracejado que «corre» e ponto coral a percorrer as paragens em falta (parado com `prefers-reduced-motion`).
+- Lista por baixo com visto circular grande (56 px) para uso com uma mão.
+
 ## Padrões
 - Computador: barra lateral fixa. Telemóvel (≤ 860 px): dock inferior com 4–5 atalhos + «Mais».
 - Cartões com borda fina, números grandes em Gabarito, barras HTML para gráficos (sem bibliotecas).

@@ -29,7 +29,7 @@ Para ver os avisos em tempo real: abre dois separadores, um como dono e outro co
 | Cães | Ficha com foto, chip, seguro, zona (cor do círculo), dentes por chamada de atenção, dono + 2.º contacto, alimentação, autorizações, histórico de casotas |
 | Espaço | Zonas com cor e capacidade, casotas com lugares, rotina diária |
 | Dormidas | Esta noite, grelha de 14 noites por casota, alerta de lotação, horas de entrada/saída |
-| Agenda | Recolhas, entregas, treinos e petsitting por colaborador |
+| Agenda e rotas | Rotas de recolha/entrega num mapa, ordem automática (mais perto primeiro), lista com nome, contacto, morada e visto; aviso ao dono e à administração em cada levantamento. Tarefas por colaborador |
 | Serviços e preços | Catálogo; marcar estadia/tarefa lança logo o valor em falta ao dono |
 | Pagamentos | Em falta, por dono, abater dívida ou novo pagamento, recibo sim/não |
 | Finanças | Geral (faturado, despesas periódicas/sazonais/pontuais, métricas), Salários (prémios, recibo de vencimento, dinheiro cobrado vs entregue), Equipa (retorno vs custo, resumo por colaborador) |

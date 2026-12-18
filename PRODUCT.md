@@ -32,6 +32,16 @@ Gerir uma empresa de hotel para animais e petsitting num só sistema: animais, e
 - **Cada registo gera aviso em tempo real para o dono.**
 - A equipa pode registar pagamentos.
 
+### Rotas (pedido do Luís, 18/12/2026)
+- Cada animal tem **morada** e ponto no mapa (marcado na ficha).
+- O admin cria uma rota (dia, hora de saída, quem vai, recolha ou entrega, animais). A ordem é automática a partir do hotel, indo sempre à morada mais perto; pode reordenar à mão.
+- Mapa da rota com o hotel, paragens numeradas e percurso; por baixo a **lista pela ordem**: nome, dono, contacto (e 2.º número), morada e **visto no fim**.
+- O visto tira a paragem da lista, regista o levantamento/entrega e **avisa o dono e a administração**. Pode anular-se.
+- A equipa vê as suas rotas do dia no topo de «Hoje». Botão para abrir o percurso no Google Maps.
+- **Depois de criada** (18/12/2026): o admin muda a ordem (↑↓ ou «Ordenar pela mais perto»), e em cada paragem a **hora** (fica fixa), o **local** e o ponto no mapa **só nessa rota** (marcado «só hoje»), uma nota para quem vai, ou passa-o a morada habitual. «Editar rota» muda nome, dia, hora de saída, colaborador, tira/acrescenta animais e pode recalcular as horas.
+- **Rotas guardadas (habituais)**: guardar uma rota com nome e dias da semana (ordem e horas; os locais «só hoje» só se escolhido). Em cada dia aparecem as habituais desse dia da semana para criar com um toque, «Criar todas», ou criar as dos próximos 7 dias.
+- **Várias rotas por colaborador no mesmo dia** (ex.: recolhas 08:30 e 14:00); aviso quando um animal já está noutra rota desse dia.
+
 ### Serviços, dívidas e pagamentos
 - Catálogo de serviços com preço, unidade e tempo de equipa (min).
 - **Marcar uma estadia ou tarefa lança logo o valor em falta** na conta do dono (preço do serviço ou preço próprio).
