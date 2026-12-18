@@ -77,7 +77,7 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stro
   <div class="pick">
     <h2>Entrar como</h2>
     <div id="roles"></div>
-    <p class="demo">Versão 5 (18/12/2026) · inclui rotas com mapa. Demonstração com dados de exemplo, guardados só neste browser. Em produção cada pessoa entra com email e palavra-passe.</p>
+    <p class="demo">Versão 5.1 (18/12/2026) · inclui rotas com mapa. Demonstração com dados de exemplo, guardados só neste browser. Em produção cada pessoa entra com email e palavra-passe.</p>
   </div>
 </section>
 
@@ -245,7 +245,10 @@ label.f{display:grid;gap:4px;font-size:14px;font-weight:600}
 .rlist{max-height:320px;overflow:auto;border:1px solid var(--line);border-radius:12px;padding:4px 10px;margin-top:6px}
 .rdog{align-items:center;border-top:1px solid var(--line);padding:6px 0}.rdog:first-child{border-top:0}
 .bad-t{color:var(--bad)}
-@media(max-width:600px){.stop{grid-template-columns:auto minmax(0,1fr) auto}.stop>.av{display:none}.stop .sa .btn{display:none}}
+.stop .acts{display:flex;gap:6px;align-items:center}
+@media(max-width:600px){.stop{grid-template-columns:auto minmax(0,1fr) auto;row-gap:8px}.stop>.av{display:none}.stop .sa{display:contents}
+ .stop .num{grid-row:1}.stop .t{grid-row:1;grid-column:2}.stop .tick{grid-row:1;grid-column:3}
+ .stop .acts{grid-row:2;grid-column:2/-1;gap:8px}.stop .acts:empty{display:none}.stop .acts .btn.ic.s{width:44px;min-height:44px}}
 .mine{display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px;align-items:center}
 @media(max-width:600px){.mine{grid-template-columns:1fr;justify-items:start}}
 </style>
@@ -510,7 +513,7 @@ function shell(){
   const items=NAV[me.role];
   $('#side').innerHTML=`<div class="brand">${dogSit()}<span>${esc(S.settings.empresa)}</span></div>`+
     items.map(([v,l,i])=>`<a data-a="go" data-v="${v}" class="${view===v?'on':''}">${ic(i)}<span>${esc(lbl(l))}</span>${badge(v)}</a>`).join('')+
-    `<div class="foot"><div class="walk">${dogWalk()}</div><p>${esc(meName())}<br><span style="font-size:12px;opacity:.7">PetHome v5 · rotas · 18/12/2026</span></p><a data-a="logout">${ic('out')}<span>Trocar perfil</span></a></div>`;
+    `<div class="foot"><div class="walk">${dogWalk()}</div><p>${esc(meName())}<br><span style="font-size:12px;opacity:.7">PetHome v5.1 · rotas · 18/12/2026</span></p><a data-a="logout">${ic('out')}<span>Trocar perfil</span></a></div>`;
   $('#dock').innerHTML=DOCK[me.role].map(v=>{
     if(v==='mais')return `<a data-a="more" class="${DOCK[me.role].includes(view)?'':'on'}">${ic('more')}<span>Mais</span></a>`;
     const it=items.find(x=>x[0]===v);return `<a data-a="go" data-v="${v}" class="${view===v?'on':''}">${ic(it[2])}<span>${esc(lbl(it[1]).split(' ').slice(-1)[0])}</span>${badge(v)}</a>`}).join('');
@@ -712,7 +715,7 @@ function routeList(r){
   return `<div class="stops">${pend.map((t,i)=>{const d=dog(t.dogId),o=own(d.ownerId),n=r.stops.indexOf(t.id)+1,p=spt(t),moved=t.lat!=null||(t.morada&&t.morada!==d.morada);
     return `<div class="stop" id="stop-${t.id}"><span class="num" style="background:${zone(d.zoneId).cor}">${n}</span>${avatar(d,48)}
     <div class="t"><b>${esc(d.nome)} <span class="mute sm" style="font-weight:500">· ${esc(t.hora)}${t.horaFixa?' (fixa)':''}</span></b><small>${esc(o.nome)} · <a href="tel:${esc(o.tel.replace(/\s/g,''))}">${ic('phone','style="width:13px;height:13px;vertical-align:-2px"')} ${esc(o.tel)}</a>${d.contacto2?.tel?` · 2.º ${esc(d.contacto2.tel)}`:''}</small><small>${ic('pin','style="width:13px;height:13px;vertical-align:-2px"')} ${esc(t.morada||d.morada||'Sem morada')}${moved?' <span class="chip warn" style="padding:0 7px;font-size:11.5px">só hoje</span>':''}${p.lat!=null?` · <a href="https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lng}" target="_blank" rel="noopener">navegar</a>`:''}</small>${t.nota?`<small>${esc(t.nota)}</small>`:''}</div>
-    <div class="sa">${adm&&pend.length>1?`<button class="btn ic s" data-a="stopMove" data-r="${r.id}" data-id="${t.id}" data-n="-1" aria-label="Subir" ${i?'':'disabled'}>${ic('up')}</button><button class="btn ic s" data-a="stopMove" data-r="${r.id}" data-id="${t.id}" data-n="1" aria-label="Descer" ${i<pend.length-1?'':'disabled'}>${ic('down')}</button>`:''}${adm?`<button class="btn ic s" data-a="stopEdit" data-id="${t.id}" aria-label="Editar paragem ${esc(d.nome)}">${ic('pen')}</button>`:''}
+    <div class="sa"><div class="acts">${adm&&pend.length>1?`<button class="btn ic s" data-a="stopMove" data-r="${r.id}" data-id="${t.id}" data-n="-1" aria-label="Subir" ${i?'':'disabled'}>${ic('up')}</button><button class="btn ic s" data-a="stopMove" data-r="${r.id}" data-id="${t.id}" data-n="1" aria-label="Descer" ${i<pend.length-1?'':'disabled'}>${ic('down')}</button>`:''}${adm?`<button class="btn ic s" data-a="stopEdit" data-id="${t.id}" aria-label="Editar paragem ${esc(d.nome)}">${ic('pen')}</button>`:''}</div>
     <button class="tick" data-a="stopDone" data-id="${t.id}" aria-label="${verb}: ${esc(d.nome)}">${ic('check')}</button></div></div>`}).join('')||`<div class="empty">${dogSit()}<p>Rota concluída.</p></div>`}</div>
   ${done.length?`<details class="donel"><summary>${verb}s (${done.length})</summary>${done.map(t=>{const d=dog(t.dogId);return `<div class="row">${avatar(d,36)}<div class="t">${esc(d.nome)}<small>${verb.toLowerCase()} às ${hm(t.feitoEm||Date.now())} · ${esc(t.morada||d.morada||'')}</small></div><button class="btn s" data-a="stopUndo" data-id="${t.id}">Anular</button></div>`}).join('')}</details>`:''}`;
 }
