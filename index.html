@@ -77,7 +77,7 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stro
   <div class="pick">
     <h2>Entrar como</h2>
     <div id="roles"></div>
-    <p class="demo">Demonstração com dados de exemplo, guardados só neste browser. Em produção cada pessoa entra com email e palavra-passe.</p>
+    <p class="demo">Versão 5 (18/12/2026) · inclui rotas com mapa. Demonstração com dados de exemplo, guardados só neste browser. Em produção cada pessoa entra com email e palavra-passe.</p>
   </div>
 </section>
 
@@ -510,7 +510,7 @@ function shell(){
   const items=NAV[me.role];
   $('#side').innerHTML=`<div class="brand">${dogSit()}<span>${esc(S.settings.empresa)}</span></div>`+
     items.map(([v,l,i])=>`<a data-a="go" data-v="${v}" class="${view===v?'on':''}">${ic(i)}<span>${esc(lbl(l))}</span>${badge(v)}</a>`).join('')+
-    `<div class="foot"><div class="walk">${dogWalk()}</div><p>${esc(meName())}</p><a data-a="logout">${ic('out')}<span>Trocar perfil</span></a></div>`;
+    `<div class="foot"><div class="walk">${dogWalk()}</div><p>${esc(meName())}<br><span style="font-size:12px;opacity:.7">PetHome v5 · rotas · 18/12/2026</span></p><a data-a="logout">${ic('out')}<span>Trocar perfil</span></a></div>`;
   $('#dock').innerHTML=DOCK[me.role].map(v=>{
     if(v==='mais')return `<a data-a="more" class="${DOCK[me.role].includes(view)?'':'on'}">${ic('more')}<span>Mais</span></a>`;
     const it=items.find(x=>x[0]===v);return `<a data-a="go" data-v="${v}" class="${view===v?'on':''}">${ic(it[2])}<span>${esc(lbl(it[1]).split(' ').slice(-1)[0])}</span>${badge(v)}</a>`}).join('');
